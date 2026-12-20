@@ -1,6 +1,6 @@
 # Ukrainian Air-Raid Alerts — Time Series Analysis
 
-![CI](https://github.com/<YOUR_USERNAME>/<YOUR_REPO>/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/kononskyinazar/KSE-AI-Agentic-Summer-School-Stage-2/actions/workflows/ci.yml/badge.svg)
 
 A small, reproducible Python project that analyses the timing and regional structure of
 air-raid alerts ("повітряна тривога") in Ukraine, and forecasts national daily alert
@@ -53,6 +53,7 @@ required) and writes every figure to `outputs/figures/`:
 ├── data/
 │   ├── sample_alerts.csv    # bundled volunteer dataset (committed; see "Data")
 │   └── README.md            # data provenance
+├── assets/                  # README figures (committed copies)
 └── outputs/figures/         # generated PNGs (regenerate via `python main.py`)
 ```
 
@@ -82,36 +83,51 @@ python main.py --fetch
 
 ## Key findings
 
-*(Computed on the bundled volunteer dataset, 2022-02-25 → 2026-06-21, 101,448 episodes
-across 25 oblasts. Re-running regenerates these numbers and the figures.)*
+*(Computed on the bundled volunteer dataset, 2022-02-25 → 2026-12-19, 124,402 episodes
+across 25 oblasts, 1,759 days. Re-running `python main.py` regenerates these numbers and
+every figure.)*
 
+![Daily alert episodes, nationwide, with 7-day rolling mean](assets/01_daily_alerts.png)
+
+- **Trend.** Daily activity rose substantially over the war: the overall mean is ~71
+  episodes/day (2022: ~49/day), while 2026 averages ~114/day and the second half of
+  2026 ~127/day. The busiest single day was 2026-06-21 (194 episodes).
 - **When.** Alerts are lowest in the early morning (≈05:00–08:00 Kyiv) and peak around
-  midday (≈12:00). The weekday effect is mild (Thursday slightly highest) — there is a
+  midday (12:00). The weekday effect is mild (Thursday slightly highest), so there is a
   *pattern*, but not a strong, schedule-like weekly cycle.
-- **Where.** The most-alerted oblasts are front-line / border regions —
-  **Dnipropetrovska**, **Kharkivska**, **Zaporizka** — consistent with their proximity
-  to active fighting.
-- **Duration.** Median episode length is **31 minutes** (mean 50; p99 ≈ 4.5 hours).
-  Nine records with implausible multi-day durations were capped at 24h before merging.
-- **Trend.** Daily activity rose substantially over the war: the overall mean is ~64
-  episodes/day, but recent (2026) activity runs around 100+/day.
-- **Stationarity.** The daily series is **non-stationary** (ADF p ≈ 0.13), so models
+
+  ![Hour-of-day × day-of-week heatmap of alert start times (Kyiv time)](assets/02_hour_dow_heatmap.png)
+
+- **Where.** The most-alerted oblasts are front-line / border regions:
+  **Kharkivska** (13,077 episodes), **Dnipropetrovska** (13,022) and **Zaporizka**
+  (9,344), consistent with their proximity to active fighting.
+- **Duration.** Median episode length is **31 minutes** (mean 53; p99 ≈ 5.4 hours).
+  41 records (0.03%) with implausible multi-day durations were capped at 24h before merging.
+- **Stationarity.** The daily series is **non-stationary** (ADF p ≈ 0.56), so models
   difference it (d = 1).
-- **Forecasting — the honest headline.** On a 30-day held-out backtest of daily episode
-  counts (RMSE, lower is better):
+- **Forecasting.** On a strict time-based backtest (train on everything before
+  2026-11-20, test on the 30 held-out days 2026-11-20 → 2026-12-19) of daily episode
+  counts (lower is better):
 
   | Model | MAE | RMSE | MAPE |
   |---|---|---|---|
-  | SARIMA(1,1,2)(1,1,1,7) | 17.3 | **21.5** | 17.6% |
-  | Naive (last value) | 17.5 | 21.97 | 17.2% |
-  | Seasonal-naive (weekly) | 28.9 | 36.7 | 30.8% |
+  | SARIMA(2,1,2)(1,1,1,7) | **20.9** | **29.8** | **22.7%** |
+  | Naive (last value) | 27.8 | 37.0 | 29.3% |
+  | Seasonal-naive (weekly) | 32.2 | 42.6 | 33.2% |
 
-  SARIMA is the best model, but it only **marginally** beats the plain naive baseline
-  (~2% RMSE) and **clearly** beats the *seasonal*-naive one. The takeaway is reported
-  rather than hidden: **weekly seasonality is a weak, unreliable predictor of raw daily
-  alert counts**, so the series is dominated by its recent level (high persistence) plus
-  large day-to-day noise. The wide 95% prediction interval in
-  `07_backtest_forecast.png` reflects that genuine uncertainty honestly.
+  SARIMA beats both baselines, with ~20% lower RMSE than naive. The CI configuration
+  (`--test-days 14`) picks SARIMA(2,1,2)(0,1,1,7) and shows the same ranking (RMSE 22.0
+  vs. 35.5 naive and 46.4 seasonal-naive). Two caveats stay in view. First, the
+  *seasonal*-naive baseline is the worst model on both windows: **weekly seasonality
+  alone is a weak predictor of raw daily alert counts**, and the series is dominated by
+  its recent level plus large day-to-day noise. Second, the margin over naive depends on
+  the window: on an earlier snapshot ending 2026-06-21 it was only ~2%. The wide 95%
+  prediction interval below reflects that genuine uncertainty.
+
+  ![Backtest: SARIMA vs. naive and seasonal-naive baselines on the held-out window](assets/07_backtest_forecast.png)
+
+All eight figures are regenerated into `outputs/figures/` (gitignored) on every run; the
+three above are committed copies in `assets/`.
 
 | Figure | File |
 |---|---|
@@ -130,7 +146,7 @@ across 25 oblasts. Re-running regenerates these numbers and the figures.)*
 
 ## `sample_alerts.csv` (bundled, committed to the repo)
 
-The full **volunteer** alert-history dataset (~101k rows, 2022-02-25 -> present),
+The full **volunteer** alert-history dataset (124,402 rows, 2022-02-25 → 2026-12-19),
 republished under MIT license by [Vadym Klymenko / `ukrainian-air-raid-sirens-dataset`](https://github.com/Vadimkin/ukrainian-air-raid-sirens-dataset),
 originally compiled from the [eTryvoga](https://app.etryvoga.com) volunteer-monitoring
 Telegram channel.
@@ -140,8 +156,10 @@ analysis) for its entire history, which the "official" dataset below is not (see
 below). Despite the name, it's already the *complete* historical file, not a trimmed
 sample -- "sample_alerts.csv" just reflects that it's the small-enough-to-commit one.
 
-Raw columns: `region, started_at, finished_at, naive` (`naive=True` means the source
-could not confirm an end time and estimated one as `started_at + 30 min`).
+Raw columns: `region, started_at, finished_at, naive, alert_level` (`naive=True` means
+the source could not confirm an end time and estimated one as `started_at + 30 min`;
+`alert_level` is a newer upstream column the pipeline does not use). Snapshot details
+and how to refresh it are in [`data/README.md`](data/README.md).
 
 ## Official dataset (downloaded on demand, not committed)
 
