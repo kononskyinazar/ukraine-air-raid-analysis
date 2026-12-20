@@ -51,11 +51,11 @@
 ## Як зрозуміти, що працює (я це вже прогнав — ось очікуване)
 У консолі мають зʼявитися `EDA SUMMARY`, рядок `ADF:`, таблиця метрик і `KEY FINDINGS`,
 а в `outputs/figures/` — **8 PNG**. Очікувані числа (бектест 30 днів, RMSE):
-SARIMA ≈ **21.5**, naive ≈ 21.97, seasonal-naive ≈ 36.7; прогноз на 14 днів ≈ 100/день.
+SARIMA ≈ **29.8**, naive ≈ 37.0, seasonal-naive ≈ 42.6; прогноз на 14 днів ≈ 132/день
+(знімок даних 2022-02-25 → 2026-12-19).
 
 **CI на GitHub:** після `git push` вкладка **Actions** → workflow `CI` має стати зеленим ✓
-(він ставить залежності й проганяє `python main.py`). У бейджі README підставте свій
-`<YOUR_USERNAME>/<YOUR_REPO>`.
+(він ставить залежності й проганяє `python main.py --test-days 14 --horizon 7`).
 
 **Чек-лист:**
 - [ ] `pip install -r requirements.txt` виконано
