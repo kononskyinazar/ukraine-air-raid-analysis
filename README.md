@@ -1,8 +1,13 @@
 # Ukrainian Air-Raid Alerts — Time Series Analysis
 
-![CI](https://github.com/kononskyinazar/KSE-AI-Agentic-Summer-School-Stage-2/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/kononskyinazar/ukraine-air-raid-analysis/actions/workflows/ci.yml/badge.svg)
 
-A small, reproducible Python project that analyses the timing and regional structure of
+When do air-raid alerts cluster in Ukraine, and can simple models forecast how many come
+next? This project answers both from 124,402 alert episodes. On 30 held-out days its
+forecast had about 20% lower error (RMSE) than repeating the last known day.
+That margin changes with the test window, as explained below.
+
+It is a small, reproducible Python project that analyses the timing and regional structure of
 air-raid alerts ("повітряна тривога") in Ukraine, and forecasts national daily alert
 activity. The goal is **civilian and analytical** — understanding *when* and *where*
 alerts cluster to support preparedness and situational awareness.
